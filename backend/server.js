@@ -57,6 +57,10 @@ app.use('/api', (_req, res) => {
   res.status(404).json({ error: 'API endpoint not found.' });
 });
 
+app.get('/owner', (_req, res) => {
+  res.sendFile(path.join(FRONTEND_DIR, 'owner.html'));
+});
+
 app.use((_req, res) => {
   res.sendFile(path.join(FRONTEND_DIR, 'index.html'));
 });

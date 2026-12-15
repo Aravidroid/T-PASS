@@ -4,6 +4,29 @@ const { db } = require('../database');
 
 const router = express.Router();
 
+function isValidOwnerKey(providedKey, configuredKey) {
+  const providedBuf = Buffer.from(providedKey, 'utf8');
+  const configuredBuf = Buffer.from(configuredKey, 'utf8');
+  if (providedBuf.length !== configuredBuf.length) return false;
+  return crypto.timingSafeEqual(providedBuf, configuredBuf);
+}
+
+function requireOwner(req, res, next) {
+  const configuredKey = (process.env.OWNER_KEY || '').trim();
+  if (!configuredKey) {
+    return res.status(503).json({
+      error: 'Owner access is disabled. Set OWNER_KEY in environment variables.',
+    });
+  }
+
+  const providedKey = String(req.get('x-owner-key') || '').trim();
+  if (!providedKey || !isValidOwnerKey(providedKey, configuredKey)) {
+    return res.status(401).json({ error: 'Invalid owner key.' });
+  }
+
+  return next();
+}
+
 function generatePassCode() {
   const token = crypto.randomBytes(3).toString('hex').toUpperCase();
   const suffix = crypto.randomInt(100, 999);
@@ -140,6 +163,33 @@ router.post('/', async (req, res) => {
   } catch (error) {
     console.error('Failed to create booking:', error.message);
     return res.status(500).json({ error: 'Unable to complete booking right now.' });
+  }
+});
+
+router.post('/owner/verify', requireOwner, (_req, res) => {
+  res.json({ ok: true });
+});
+
+router.delete('/:id', requireOwner, async (req, res) => {
+  const bookingId = Number(req.params.id);
+  if (!Number.isInteger(bookingId) || bookingId <= 0) {
+    return res.status(400).json({ error: 'Invalid booking ID.' });
+  }
+
+  try {
+    const result = await db.execute({
+      sql: 'DELETE FROM bookings WHERE id = ?',
+      args: [bookingId],
+    });
+
+    if (!result.rowsAffected) {
+      return res.status(404).json({ error: 'Booking not found.' });
+    }
+
+    return res.json({ deletedId: bookingId });
+  } catch (error) {
+    console.error('Failed to delete booking:', error.message);
+    return res.status(500).json({ error: 'Unable to delete booking right now.' });
   }
 });
 

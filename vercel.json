@@ -21,6 +21,10 @@
       "dest": "/frontend/index.html"
     },
     {
+      "src": "^/owner/?$",
+      "dest": "/frontend/owner.html"
+    },
+    {
       "src": "/(.*)",
       "dest": "/frontend/$1"
     }
