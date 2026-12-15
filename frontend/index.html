@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>T-Pass — Architectural Express Transit</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@300;400;500;600&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="/css/style.css" />
+</head>
+<body>
+  <!-- Minimal Floating Navigation -->
+  <header class="floating-nav" id="floating-nav">
+    <a href="#hero" class="nav-brand" aria-label="T-Pass Home">
+      <span class="nav-brand-dot"></span>
+      <span class="nav-brand-name">T—PASS</span>
+    </a>
+
+    <nav class="nav-links" aria-label="Primary navigation">
+      <a href="#reserve" class="nav-link">Reserve</a>
+      <a href="#ledger" class="nav-link">Passes</a>
+    </nav>
+
+    <a href="#reserve" class="nav-cta">
+      <span>Book Pass</span>
+      <i data-lucide="arrow-up-right"></i>
+    </a>
+  </header>
+
+  <main>
+    <!-- 01. Full-Screen Cinematic Hero -->
+    <section id="hero" class="hero">
+      <div class="hero-media" aria-hidden="true">
+        <img
+          src="/assets/images/hero-terminal.jpg"
+          alt="Minimalist travertine and dark timber railway terminal at golden hour"
+          class="hero-bg-img"
+        />
+        <div class="hero-scrim"></div>
+      </div>
+
+      <div class="hero-inner container">
+        <div class="hero-meta-row" data-stagger-hero>
+          <span class="mono-tag">ARCHITECTURAL EXPRESS NETWORK</span>
+          <span class="mono-tag">35°40'N · 139°45'E</span>
+        </div>
+
+        <div class="hero-headline-wrap">
+          <h1 class="hero-title" data-split="chars">
+            Quiet passages<br />
+            <em>across the horizon</em>
+          </h1>
+        </div>
+
+        <div class="hero-bottom">
+          <p class="hero-lead" data-split="words">
+            Reserved high-speed rail and skyport corridors crafted for unhurried departures.
+            Choose your terminal, lock your hour, and receive an instant digital pass.
+          </p>
+
+          <div class="hero-actions" data-stagger-hero>
+            <a href="#reserve" class="editorial-btn editorial-btn--light">
+              <span>Reserve a Journey</span>
+              <i data-lucide="arrow-right"></i>
+            </a>
+            <a href="#reserve" class="scroll-cue">
+              <span>Scroll to reserve</span>
+              <i data-lucide="arrow-down"></i>
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 02. Dark Brown Asymmetric Booking & Same-Page Confirmation -->
+    <section id="reserve" class="section-reserve">
+      <div class="container reserve-grid">
+        <div class="reserve-form-col">
+          <span class="section-index mono-tag mono-tag--sand" data-reveal-item>01 / RESERVATION</span>
+          <h2 class="editorial-heading editorial-heading--light" data-split="words">
+            Issue your <em>T-Pass</em>
+          </h2>
+          <form id="booking-form" class="reserve-form" novalidate data-stagger-group>
+            <div class="form-row-two" data-stagger-child>
+              <div class="form-field">
+                <label for="passenger-name" class="form-label">
+                  <i data-lucide="user"></i>
+                  <span>Name</span>
+                </label>
+                <input
+                  type="text"
+                  id="passenger-name"
+                  name="name"
+                  class="form-control"
+                  placeholder="Enter your name"
+                  maxlength="80"
+                  autocomplete="name"
+                  required
+                />
+              </div>
+
+              <div class="form-field">
+                <label for="whatsapp-number" class="form-label">
+                  <i data-lucide="phone"></i>
+                  <span>WhatsApp Number</span>
+                </label>
+                <input
+                  type="tel"
+                  id="whatsapp-number"
+                  name="whatsapp"
+                  class="form-control"
+                  placeholder="e.g. +81 90 1234 5678"
+                  maxlength="24"
+                  autocomplete="tel"
+                  required
+                />
+              </div>
+            </div>
+
+            <div class="form-field" data-stagger-child>
+              <label for="destination-input" class="form-label">
+                <i data-lucide="compass"></i>
+                <span>Destination Terminal</span>
+              </label>
+              <input
+                type="text"
+                id="destination-input"
+                name="destination"
+                class="form-control"
+                placeholder="Enter destination"
+                maxlength="80"
+                autocomplete="off"
+                required
+              />
+            </div>
+
+            <div class="form-field form-field--picker form-field--date-row" data-stagger-child>
+              <label for="date-picker-trigger" class="form-label">
+                <i data-lucide="calendar"></i>
+                <span>Travel Date</span>
+              </label>
+              <input type="hidden" id="travel-date" name="date" required />
+              <button
+                type="button"
+                id="date-picker-trigger"
+                class="form-control picker-trigger"
+                aria-haspopup="dialog"
+                aria-expanded="false"
+              >
+                <span id="date-picker-display">—</span>
+                <i data-lucide="chevron-down"></i>
+              </button>
+
+              <div
+                id="date-popover"
+                class="editorial-popover date-popover hidden"
+                role="dialog"
+                aria-label="Choose travel date"
+              >
+                <div class="popover-head">
+                  <span id="cal-month-label" class="popover-title">December 2026</span>
+                  <div class="popover-nav">
+                    <button type="button" id="cal-prev-btn" class="popover-icon-btn" aria-label="Previous month">
+                      <i data-lucide="chevron-left"></i>
+                    </button>
+                    <button type="button" id="cal-next-btn" class="popover-icon-btn" aria-label="Next month">
+                      <i data-lucide="chevron-right"></i>
+                    </button>
+                  </div>
+                </div>
+                <div class="cal-weekdays" aria-hidden="true">
+                  <span>Su</span><span>Mo</span><span>Tu</span><span>We</span><span>Th</span><span>Fr</span><span>Sa</span>
+                </div>
+                <div id="cal-days-grid" class="cal-days-grid"></div>
+                <div class="popover-foot">
+                  <button type="button" id="cal-today-btn" class="popover-text-btn">Today</button>
+                  <button type="button" id="cal-close-btn" class="popover-text-btn popover-text-btn--muted">Close</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="form-row-two" data-stagger-child>
+              <div class="form-field form-field--picker">
+                <label for="from-time-trigger" class="form-label">
+                  <i data-lucide="clock"></i>
+                  <span>From Time</span>
+                </label>
+                <input type="hidden" id="from-time" name="fromTime" required />
+                <button
+                  type="button"
+                  id="from-time-trigger"
+                  class="form-control picker-trigger"
+                  aria-haspopup="dialog"
+                  aria-expanded="false"
+                >
+                  <span id="from-time-display">14:30</span>
+                  <i data-lucide="chevron-down"></i>
+                </button>
+
+                <div
+                  id="from-time-popover"
+                  class="editorial-popover time-popover hidden"
+                  role="dialog"
+                  aria-label="Choose start time"
+                >
+                  <div class="popover-head">
+                    <span class="popover-title">From Time</span>
+                    <span id="from-time-readout" class="mono-tag mono-tag--sand">14:30</span>
+                  </div>
+                  <div class="time-grid-stack">
+                    <div class="time-grid-section">
+                      <span class="mono-tag time-col-label">HOUR</span>
+                      <div id="from-hours-list" class="time-grid"></div>
+                    </div>
+                    <div class="time-grid-section">
+                      <span class="mono-tag time-col-label">MINUTE</span>
+                      <div id="from-minutes-list" class="time-grid"></div>
+                    </div>
+                  </div>
+                  <div class="popover-foot">
+                    <span></span>
+                    <button type="button" id="from-time-close-btn" class="popover-text-btn">Done</button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="form-field form-field--picker">
+                <label for="to-time-trigger" class="form-label">
+                  <i data-lucide="clock"></i>
+                  <span>To Time</span>
+                </label>
+                <input type="hidden" id="to-time" name="toTime" required />
+                <button
+                  type="button"
+                  id="to-time-trigger"
+                  class="form-control picker-trigger"
+                  aria-haspopup="dialog"
+                  aria-expanded="false"
+                >
+                  <span id="to-time-display">16:30</span>
+                  <i data-lucide="chevron-down"></i>
+                </button>
+
+                <div
+                  id="to-time-popover"
+                  class="editorial-popover time-popover time-popover--right hidden"
+                  role="dialog"
+                  aria-label="Choose end time"
+                >
+                  <div class="popover-head">
+                    <span class="popover-title">To Time</span>
+                    <span id="to-time-readout" class="mono-tag mono-tag--sand">16:30</span>
+                  </div>
+                  <div class="time-grid-stack">
+                    <div class="time-grid-section">
+                      <span class="mono-tag time-col-label">HOUR</span>
+                      <div id="to-hours-list" class="time-grid"></div>
+                    </div>
+                    <div class="time-grid-section">
+                      <span class="mono-tag time-col-label">MINUTE</span>
+                      <div id="to-minutes-list" class="time-grid"></div>
+                    </div>
+                  </div>
+                  <div class="popover-foot">
+                    <span></span>
+                    <button type="button" id="to-time-close-btn" class="popover-text-btn">Done</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="form-field" data-stagger-child>
+              <span class="form-label">
+                <i data-lucide="layers"></i>
+                <span>Pass Option</span>
+              </span>
+              <input type="hidden" id="pass-option" name="passOption" value="1" required />
+              <div class="option-group" role="radiogroup" aria-label="Pass option">
+                <button type="button" class="option-pill is-active" data-option="1" aria-pressed="true">1</button>
+                <button type="button" class="option-pill" data-option="2" aria-pressed="false">2</button>
+              </div>
+            </div>
+
+            <p id="form-feedback" class="form-feedback" role="alert" aria-live="polite"></p>
+
+            <button type="submit" id="submit-booking-btn" class="editorial-btn editorial-btn--sand" data-stagger-child>
+              <span class="btn-label">Confirm Book T-Pass</span>
+              <i data-lucide="arrow-right"></i>
+            </button>
+          </form>
+        </div>
+
+        <div class="reserve-pass-col">
+          <!-- Live Draft Preview (shown before confirmation) -->
+          <div id="pass-draft-panel" class="pass-stage">
+            <div class="pass-stage-label mono-tag mono-tag--sand">LIVE PASS PREVIEW</div>
+            <article class="pass-card pass-card--preview">
+              <div class="pass-card-top">
+                <span class="mono-tag">T—PASS DRAFT</span>
+                <span class="pass-status-pill">READY</span>
+              </div>
+
+              <div class="pass-route-block">
+                <div class="pass-endpoint">
+                  <span class="mono-tag">DESTINATION</span>
+                  <strong id="preview-destination">—</strong>
+                </div>
+              </div>
+
+              <div class="pass-contact-grid">
+                <div>
+                  <span class="mono-tag">NAME</span>
+                  <strong id="preview-name">—</strong>
+                </div>
+                <div>
+                  <span class="mono-tag">WHATSAPP</span>
+                  <strong id="preview-whatsapp">—</strong>
+                </div>
+              </div>
+
+              <div class="pass-perforation" aria-hidden="true"></div>
+
+              <div class="pass-meta-grid">
+                <div>
+                  <span class="mono-tag">DATE</span>
+                  <strong id="preview-date">—</strong>
+                </div>
+                <div>
+                  <span class="mono-tag">TIME</span>
+                  <strong id="preview-time">—</strong>
+                </div>
+                <div>
+                  <span class="mono-tag">OPTION</span>
+                  <strong id="preview-option">1</strong>
+                </div>
+              </div>
+            </article>
+          </div>
+
+          <!-- Same-Page Booking Confirmation (replaces draft on submit) -->
+          <div id="confirmation-result" class="pass-stage hidden" aria-live="polite">
+            <div class="confirm-header">
+              <span class="confirm-badge">
+                <i data-lucide="check"></i>
+                <span>Booking Confirmed</span>
+              </span>
+              <span class="mono-tag mono-tag--sand">STORED IN TURSO</span>
+            </div>
+
+            <div id="confirmation-card-slot"></div>
+
+            <button type="button" id="book-another-btn" class="editorial-btn editorial-btn--outline">
+              <i data-lucide="plus"></i>
+              <span>Reserve Another Pass</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 03. Issued Passes Ledger -->
+    <section id="ledger" class="section-ledger">
+      <div class="container">
+        <div class="ledger-head">
+          <div>
+            <span class="section-index mono-tag" data-reveal-item>02 / PASS LEDGER</span>
+            <h2 class="editorial-heading" data-split="words">
+              Recently <em>issued</em> passes
+            </h2>
+          </div>
+          <button type="button" id="refresh-passes-btn" class="editorial-btn editorial-btn--ghost">
+            <i data-lucide="refresh-cw"></i>
+            <span>Refresh Ledger</span>
+          </button>
+        </div>
+
+        <div id="recent-passes-grid" class="ledger-grid"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <span class="nav-brand-name">T—PASS</span>
+        <span class="mono-tag">ARCHITECTURAL TRANSIT RESERVATIONS</span>
+      </div>
+      <span class="mono-tag">SAND · UMBER · IVORY</span>
+    </div>
+  </footer>
+
+  <!-- GSAP & ScrollTrigger -->
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+  <!-- App Modules -->
+  <script src="/js/animations.js"></script>
+  <script src="/js/booking.js"></script>
+  <script src="/js/app.js"></script>
+</body>
+</html>
