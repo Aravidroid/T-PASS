@@ -12,6 +12,32 @@ app.use(cors());
 app.use(express.json());
 app.use(express.static(FRONTEND_DIR));
 
+let dbInitPromise = null;
+
+function ensureDatabase() {
+  if (!dbInitPromise) {
+    dbInitPromise = initDatabase().catch((error) => {
+      dbInitPromise = null;
+      throw error;
+    });
+  }
+  return dbInitPromise;
+}
+
+app.use('/api', async (_req, res, next) => {
+  try {
+    await ensureDatabase();
+    next();
+  } catch (error) {
+    console.error('Database initialization failed:', error.message);
+    const message =
+      !isCloudTurso && process.env.VERCEL
+        ? 'TURSO_DATABASE_URL is not configured in Vercel Environment Variables.'
+        : 'Database initialization failed.';
+    res.status(500).json({ error: message });
+  }
+});
+
 app.get('/api/health', async (_req, res) => {
   try {
     await db.execute('SELECT 1');
@@ -27,13 +53,17 @@ app.get('/api/health', async (_req, res) => {
 
 app.use('/api/bookings', bookingRoutes);
 
+app.use('/api', (_req, res) => {
+  res.status(404).json({ error: 'API endpoint not found.' });
+});
+
 app.use((_req, res) => {
   res.sendFile(path.join(FRONTEND_DIR, 'index.html'));
 });
 
 async function startServer() {
   try {
-    await initDatabase();
+    await ensureDatabase();
     app.listen(PORT, () => {
       const mode = isCloudTurso ? 'Turso Cloud' : 'Local LibSQL fallback (set TURSO_DATABASE_URL in backend/.env for Turso Cloud)';
       console.log(`T-Pass server running at http://localhost:${PORT} [${mode}]`);
@@ -44,4 +74,8 @@ async function startServer() {
   }
 }
 
-startServer();
+if (require.main === module) {
+  startServer();
+}
+
+module.exports = app;

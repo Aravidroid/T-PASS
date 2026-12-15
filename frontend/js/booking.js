@@ -77,12 +77,33 @@
     return card;
   }
 
+  async function parseResponse(response, fallbackMessage) {
+    const raw = await response.text();
+    let payload = null;
+    try {
+      payload = raw ? JSON.parse(raw) : {};
+    } catch {
+      payload = null;
+    }
+
+    if (!response.ok) {
+      const message =
+        (payload && payload.error) ||
+        (raw && raw.length < 180 ? raw : '') ||
+        fallbackMessage;
+      throw new Error(message);
+    }
+
+    if (!payload) {
+      throw new Error(fallbackMessage);
+    }
+
+    return payload;
+  }
+
   async function fetchBookings() {
     const response = await fetch('/api/bookings');
-    const payload = await response.json();
-    if (!response.ok) {
-      throw new Error(payload.error || 'Failed to load bookings.');
-    }
+    const payload = await parseResponse(response, 'Failed to load bookings.');
     return payload.bookings || [];
   }
 
@@ -92,10 +113,7 @@
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(data),
     });
-    const payload = await response.json();
-    if (!response.ok) {
-      throw new Error(payload.error || 'Unable to confirm booking.');
-    }
+    const payload = await parseResponse(response, 'Unable to confirm booking.');
     return payload.booking;
   }
 

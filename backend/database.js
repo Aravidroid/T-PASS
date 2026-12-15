@@ -1,19 +1,42 @@
 const path = require('path');
-const { createClient } = require('@libsql/client');
 require('dotenv').config({ path: path.join(__dirname, '.env') });
 
 const tursoUrl = process.env.TURSO_DATABASE_URL && process.env.TURSO_DATABASE_URL.trim();
 const tursoAuthToken = process.env.TURSO_AUTH_TOKEN && process.env.TURSO_AUTH_TOKEN.trim();
 
 const isCloudTurso = Boolean(tursoUrl);
-const dbUrl = isCloudTurso
-  ? tursoUrl
-  : `file:${path.join(__dirname, 'tpass-local.db')}`;
+let clientInstance = null;
 
-const db = createClient({
-  url: dbUrl,
-  ...(isCloudTurso && tursoAuthToken ? { authToken: tursoAuthToken } : {}),
-});
+function getClient() {
+  if (clientInstance) return clientInstance;
+
+  if (isCloudTurso) {
+    const { createClient } = require('@libsql/client/web');
+    clientInstance = createClient({
+      url: tursoUrl,
+      ...(tursoAuthToken ? { authToken: tursoAuthToken } : {}),
+    });
+    return clientInstance;
+  }
+
+  if (process.env.VERCEL) {
+    throw new Error(
+      'TURSO_DATABASE_URL is not configured. Add TURSO_DATABASE_URL and TURSO_AUTH_TOKEN in Vercel Environment Variables.'
+    );
+  }
+
+  const { createClient } = require('@libsql/client');
+  clientInstance = createClient({
+    url: `file:${path.join(__dirname, 'tpass-local.db')}`,
+  });
+  return clientInstance;
+}
+
+const db = {
+  execute(stmt) {
+    return getClient().execute(stmt);
+  },
+};
 
 async function initDatabase() {
   await db.execute(`
