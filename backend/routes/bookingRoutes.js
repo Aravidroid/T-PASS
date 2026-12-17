@@ -56,8 +56,35 @@ function parseTimeRange(value) {
   return { start, end };
 }
 
+function getTodayISODate() {
+  const timeZone = (process.env.APP_TIMEZONE || '').trim() || 'Asia/Taipei';
+  try {
+    return new Intl.DateTimeFormat('en-CA', {
+      timeZone,
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+    }).format(new Date());
+  } catch {
+    return new Date().toISOString().slice(0, 10);
+  }
+}
+
+async function cleanupExpiredBookings() {
+  const today = getTodayISODate();
+  const result = await db.execute({
+    sql: 'DELETE FROM bookings WHERE travel_date < ?',
+    args: [today],
+  });
+  if (result.rowsAffected > 0) {
+    console.log(`Cleared ${result.rowsAffected} expired booking(s) before ${today}.`);
+  }
+  return Number(result.rowsAffected || 0);
+}
+
 router.get('/', async (_req, res) => {
   try {
+    await cleanupExpiredBookings();
     const result = await db.execute(
       'SELECT id, pass_code, passenger_name, whatsapp_number, destination, travel_date, travel_time, pass_option, status, created_at FROM bookings ORDER BY id DESC LIMIT 12'
     );
@@ -112,6 +139,8 @@ router.post('/', async (req, res) => {
   }
 
   try {
+    await cleanupExpiredBookings();
+
     const existing = await db.execute({
       sql: 'SELECT travel_time FROM bookings WHERE travel_date = ?',
       args: [cleanDate],

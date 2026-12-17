@@ -418,6 +418,29 @@
     dom.refreshPassesBtn.addEventListener('click', loadBookings);
   }
 
+  function initVantaClouds() {
+    if (!window.VANTA || !window.VANTA.CLOUDS) return;
+    const el = document.getElementById('vanta-clouds');
+    if (!el) return;
+
+    window.VANTA.CLOUDS({
+      el,
+      mouseControls: true,
+      touchControls: true,
+      gyroControls: false,
+      minHeight: 200.0,
+      minWidth: 200.0,
+      backgroundColor: 0x1e1b18,
+      skyColor: 0x2c2824,
+      cloudColor: 0xa89474,
+      cloudShadowColor: 0x1e1b18,
+      sunColor: 0xc6b79e,
+      sunGlareColor: 0xa89474,
+      sunlightColor: 0xfaf8f4,
+      speed: 0.75,
+    });
+  }
+
   function init() {
     state.todayISO = getTodayISO();
     setDateValue(state.todayISO);
@@ -449,6 +472,7 @@
 
     bindEvents();
     refreshIcons();
+    initVantaClouds();
     initAnimations();
     loadBookings();
   }

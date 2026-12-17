@@ -304,7 +304,10 @@ section[id] {
   overflow: hidden;
 }
 
-.hero-bg-img {
+.hero-bg-img,
+.hero-bg-vanta {
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
   object-fit: cover;
@@ -316,6 +319,8 @@ section[id] {
 .hero-scrim {
   position: absolute;
   inset: 0;
+  z-index: 1;
+  pointer-events: none;
   background: linear-gradient(
       180deg,
       rgba(30, 27, 24, 0.56) 0%,

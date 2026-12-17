@@ -69,6 +69,10 @@ async function initDatabase() {
       }
     }
   }
+
+  await db.execute(
+    'CREATE INDEX IF NOT EXISTS idx_bookings_travel_date ON bookings (travel_date)'
+  );
 }
 
 module.exports = {
