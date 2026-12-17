@@ -1012,12 +1012,23 @@ section[id] {
   }
 
   .hero {
-    padding-block: 6.5rem 3rem;
+    min-height: auto;
+    align-items: flex-start;
+    padding-block: 5.5rem 2.75rem;
+  }
+
+  .hero-inner {
+    gap: 1.5rem;
   }
 
   .hero-bottom {
     grid-template-columns: 1fr;
-    gap: 1.5rem;
+    gap: 1.35rem;
+    padding-top: 1.25rem;
+  }
+
+  .hero-actions {
+    gap: 1.25rem;
   }
 
   .form-row-two,
@@ -1038,6 +1049,18 @@ section[id] {
 }
 
 @media (max-width: 480px) {
+  .hero {
+    padding-block: 5.25rem 2.25rem;
+  }
+
+  .hero-inner {
+    gap: 1.25rem;
+  }
+
+  .hero-meta-row {
+    gap: 0.5rem 1rem;
+  }
+
   .pass-card {
     padding: 1.35rem;
   }
